@@ -17,6 +17,7 @@ public class StudentService {
     }
 
     public Student saveStudent(Student studentReq){
+        studentReq.setDeleted(false);
         Student studentResp = studentRepository.save(studentReq);
         return studentResp;
     }
@@ -32,13 +33,13 @@ public class StudentService {
     }
 
     public List<Student> getAllStudent() {
-        List<Student> studentList = studentRepository.findAll();
+        List<Student> studentList = studentRepository.findByDeletedIsFalse();
         return studentList;
     }
 
 
     public Student updateStudent(Long id, Student studentReq) {
-        Optional<Student> existingStudent = studentRepository.findById(id);
+        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
 
         if(existingStudent.isEmpty()) {
             return null;
@@ -51,6 +52,7 @@ public class StudentService {
         studentToSave.setSubject(studentReq.getSubject());
         studentToSave.setEmail(studentReq.getEmail());
         studentToSave.setAge(studentReq.getAge());
+        studentToSave.setDeleted(false);
 
         return studentRepository.save(studentToSave);
     }
@@ -64,4 +66,18 @@ public class StudentService {
 
         return true;
     }
+
+    public boolean deleteStudentSoftly(Long id){
+        Optional<Student> existStudent = studentRepository.findByIdAndDeletedIsFalse(id);
+
+        if(existStudent.isEmpty()){
+            return false;
+        }
+        Student studentToSave = existStudent.get();
+        studentToSave.setDeleted(true);
+        studentRepository.save(studentToSave);
+
+        return true;
+    }
+
 }
